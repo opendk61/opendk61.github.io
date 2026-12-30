@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 import {computed, onMounted, ref, shallowRef} from 'vue'
 import {CMD} from '../lib/protocol'
-import {compareVersions, type Version, versionOfFile, versionText} from '../lib/version'
+import {loadReleases, recommended, type Release, RELEASES_PAGE} from '../lib/releases'
+import {compareVersions, type Version, versionText} from '../lib/version'
 import PanelSection from './PanelSection.vue'
 
 const props = defineProps<{
@@ -10,23 +11,24 @@ const props = defineProps<{
   version: Version | null | undefined // of the DK61, see useVersion.ts
 }>()
 
-// ---- Version of the file, read from the file itself, so that it is always right ----
-const FILE = 'dk61-custom.uf2'
-const offered = shallowRef<Version | null>(null)
+// ---- Versions, from the releases of the firmware on GitHub ----
+const releases = shallowRef<Release[] | null>(null) // null = still loading
+const chosen = shallowRef<Release>()
 onMounted(async () => {
   try {
-    offered.value = versionOfFile(new Uint8Array(await (await fetch(FILE)).arrayBuffer()))
+    releases.value = await loadReleases()
   } catch {
-    // The download still works without the number
+    releases.value = [] // The page links to GitHub instead
   }
+  chosen.value = recommended(releases.value)
 })
 
 const comparison = computed(() => {
-  if (!props.connected || !offered.value || props.version === undefined) return ''
-  if (props.version === null) return 'Your DK61 has an older one.'
-  const difference = compareVersions(props.version, offered.value)
-  if (difference === 0) return 'Your DK61 already has this one.'
-  return `Your DK61 has ${difference < 0 ? 'the older' : 'the newer'} ${versionText(props.version)}.`
+  if (!props.connected || !chosen.value || props.version === undefined) return ''
+  if (props.version === null) return 'Your DK61 has an older version.'
+  const difference = compareVersions(props.version, chosen.value.version)
+  if (difference === 0) return 'Your DK61 already has this version.'
+  return `Your DK61 has ${difference < 0 ? 'the older' : 'the newer'} version ${versionText(props.version)}.`
 })
 
 const BOOT = [0x42, 0x4f, 0x4f, 0x54] // "BOOT"
@@ -47,12 +49,25 @@ function restart() {
                                        target="_blank">Here is how to do that on a Mac</a>.</p>
     </PanelSection>
     <PanelSection title="Install">
-      <p>The firmware is a single file that you copy to the DK61. It works the same on Mac, Windows and Linux.</p>
+      <p>The firmware is a single file that you copy to the DK61. The steps should be the same on
+        Mac, Windows and Linux, but so far they are only tested on a Mac.</p>
       <ol class="steps">
         <li>
           <h3>Download the firmware</h3>
-          <a class="button primary" :href="FILE" download>Download {{ FILE }}</a>
-          <p v-if="offered" class="hint">Version {{ versionText(offered) }}. {{ comparison }}</p>
+          <template v-if="chosen">
+            <div class="download">
+              <select v-model="chosen" aria-label="Version">
+                <option v-for="release in releases" :key="release.url" :value="release">
+                  {{ release.name }}{{ release.preRelease ? ' (pre-release)' : '' }}
+                </option>
+              </select>
+              <a :href="chosen.url" class="button primary">Download</a>
+            </div>
+            <p v-if="comparison" class="hint">{{ comparison }}</p>
+          </template>
+          <p v-else-if="!releases" class="hint" role="status">Looking for the versions on GitHub …</p>
+          <p v-else>The versions cannot be shown right now. Please download the .uf2 file from the
+            <a :href="RELEASES_PAGE" rel="noopener" target="_blank">releases on GitHub</a>.</p>
         </li>
         <li>
           <h3>Start the update mode</h3>
@@ -66,8 +81,8 @@ function restart() {
         </li>
         <li>
           <h3>Copy the file to the drive</h3>
-          <p>Drag dk61-custom.uf2 onto RPI-RP2. The drive disappears and the DK61 restarts with the new firmware. Your
-            computer may complain that the drive was not ejected. That is fine.</p>
+          <p>Drag {{ chosen?.file ?? 'the .uf2 file' }} onto RPI-RP2. The drive disappears and the DK61 restarts
+            with the new firmware. Your computer may complain that the drive was not ejected. That is fine.</p>
         </li>
         <li>
           <h3>Test the connection</h3>
@@ -147,7 +162,19 @@ ul.steps li::before {
     height: 8px;
 }
 
-.steps p, .steps button, .steps .button {
+.steps p, .steps button, .download {
     margin: 8px 0 0;
+}
+
+.download {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* As wide as the longest version, a pre-release needs more */
+.download select {
+    width: auto;
+    min-width: var(--regular);
 }
 </style>

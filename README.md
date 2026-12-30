@@ -6,7 +6,8 @@ controller. Unofficial hobby project, not affiliated with Crumar.
 **Open it: https://opendk61.github.io**
 
 It runs in Chrome, Edge, Opera and Firefox on a computer. Safari, iPhone and iPad do not support Web MIDI. The Install
-tab has the firmware and explains how to install it, and how to go back to the original one.
+tab offers the [released versions of the firmware](https://github.com/opendk61/firmware/releases) and explains how to
+install them, and how to go back to the original one.
 
 The project is built with AI and tested by hand on a real DK61.
 
