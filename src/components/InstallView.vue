@@ -78,9 +78,12 @@ function restart() {
         <li>Download the firmware updater from
           <a href="https://www.crumar.it/?a=support&amp;b=46" rel="noopener" target="_blank">Crumar's support page for the
             DK61</a>.</li>
-        <li>Start the update mode as described above, so that the drive RPI-RP2 appears.</li>
+        <li><strong>Before you open the updater, start the update mode:</strong> connect the DK61 by USB, hold SHIFT and
+          press MANUAL. The drive RPI-RP2 appears.</li>
         <li>Run the updater, click START and wait until it is done. After that, this editor no longer finds the DK61.</li>
       </ol>
+      <p>If the updater says “device not found”, the DK61 is not in update mode. Hold SHIFT and press MANUAL, wait for the
+        drive RPI-RP2, then click RETRY.</p>
       <p class="hint">More about the device: <a href="https://www.crumar.it/?a=showproduct&amp;b=46" rel="noopener"
                                                target="_blank">Crumar's product page for the DK61</a>.</p>
     </PanelSection>
