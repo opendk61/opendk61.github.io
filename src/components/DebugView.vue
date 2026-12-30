@@ -88,7 +88,7 @@ const keys = computed(() => props.raw?.keys ?? Array.from({length: 61}, (_, i) =
   lower: false
 })))
 const active = computed(() => keys.value.filter((k) => k.upper || k.lower))
-const PIN_TEXT = {high: 'on', low: 'off', both: 'changing'}
+const PIN_TEXT = {high: 'on', low: 'off', both: 'change'}
 </script>
 
 <template>
@@ -177,7 +177,8 @@ const PIN_TEXT = {high: 'on', low: 'off', both: 'changing'}
       <ul class="signals">
         <li v-for="(name, i) in PINS" :key="i" :class="raw?.pins[i]">
           <small>GP{{ i }}</small> {{ name || 'not used' }}
-          <span class="num">{{ raw ? PIN_TEXT[raw.pins[i]!] : '–' }}</span>
+
+          <div class="num">{{ raw ? PIN_TEXT[raw.pins[i]!] : '–' }}</div>
         </li>
       </ul>
     </PanelSection>

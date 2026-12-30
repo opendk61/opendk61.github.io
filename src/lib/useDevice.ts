@@ -1,7 +1,7 @@
 import {onScopeDispose, ref} from 'vue'
 import {message, parseMessage, REPLY} from './protocol'
 
-const NAME = /DK61 Custom/i
+const NAME = /OpenDK61|DK61 Custom/i // the second one is the name up to firmware 0.1.1
 
 /** Connection to the DK61 over Web MIDI: finds the device, sends and receives SysEx. */
 export function useDevice(handlers: {

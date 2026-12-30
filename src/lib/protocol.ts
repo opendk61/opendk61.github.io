@@ -22,7 +22,7 @@ export const LAMPS: { bit: number; label: string }[] = [
 ]
 
 const HEADER = [0xf0, 0x7d, 0x44, 0x4b]
-export const CMD = {bootloader: 5, debug: 7, lamp: 8, getSettings: 0x10, changeSettings: 0x11, getAssignments: 0x12, changeAssignments: 0x13, selectPreset: 0x14, getVersion: 0x15} as const
+export const CMD = {bootloader: 5, debug: 7, lamp: 8, getSettings: 0x10, changeSettings: 0x11, getAssignments: 0x12, changeAssignments: 0x13, selectPreset: 0x14, getVersion: 0x15, measure: 0x16} as const
 export const REPLY = {raw: 0x47, settings: 0x50, keyPress: 0x51, assignments: 0x52, version: 0x53} as const
 
 export const message = (command: number, data: number[] = []) => [...HEADER, command, ...data, 0xf7]

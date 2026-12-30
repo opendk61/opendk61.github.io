@@ -7,7 +7,11 @@ import PanelSection from './PanelSection.vue'
 import RevertIcon from './RevertIcon.vue'
 import RevertSettings from './RevertSettings.vue'
 
-const props = defineProps<{ settings: Settings | null; lastKey: KeyPress | null }>()
+const props = defineProps<{
+  settings: Settings | null
+  lastKey: KeyPress | null
+  measures: boolean | undefined // the firmware measures the velocity here in every key mode. undefined = not known yet
+}>()
 const emit = defineEmits<{ change: [changes: Partial<Settings>] }>()
 
 type Name = keyof Curve
@@ -79,7 +83,10 @@ const PRESET_HELP = {
 }
 
 const on = computed(() => props.settings?.customVelocity === 1)
-const measures = computed(() => !props.settings || props.settings.mode !== ORGAN)
+const isOrgan = computed(() => {
+  const s = props.settings
+  return !!s && (s.mode === ORGAN || (s.split === 1 && s.lowerMode === ORGAN))
+})
 const {values: curve, change} = usePending(() => props.settings, DEFAULTS, (changes) => emit('change', changes))
 
 const preset = computed(() =>
@@ -136,6 +143,10 @@ const percent = (part: number) => `${(part * 100).toFixed(1)}%`
 
 <template>
   <PanelSection title="Custom velocity">
+    <template v-if="isOrgan && measures !== undefined" #hint>
+      <template v-if="measures">Organ mode pauses while this tab is open, so that you can play with velocity.</template>
+      <template v-else>Organ mode always plays at the same velocity. To try the curve, choose Piano in the Mode tab.</template>
+    </template>
     <template #switch>
       <input :checked="on" :disabled="!settings" aria-label="Custom velocity" class="switch" type="checkbox"
              @change="emit('change', {customVelocity: on ? 0 : 1})"/>
@@ -177,8 +188,6 @@ const percent = (part: number) => `${(part * 100).toFixed(1)}%`
             <h3>{{ explained.label }}</h3>
             <p>{{ explained.info }}</p>
           </template>
-          <p v-else-if="!measures">This key mode always plays at the same velocity. Choose another one in the Mode tab to use
-            the curve.</p>
           <p v-else-if="!on">Off: the DK61 uses the Crumar curve.</p>
           <p v-else>Each key has two contacts that close one after the other on the way down. The DK61 measures the time
             between them and calculates the velocity from it: the shorter, the louder. Below the graph you see your real

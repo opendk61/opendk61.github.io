@@ -1,16 +1,19 @@
 import {expect, it} from 'vitest'
-import {type Assignment, CC_OFF, CLICK, CRUMAR, crumarAssignment, decodeAssignments, encodeAssignment, TOGGLE} from './assignments'
+import {type Assignment, CC_OFF, CRUMAR, crumarAssignment, decodeAssignments, encodeAssignment, MOMENTARY, TOGGLE} from './assignments'
 
 const all: Assignment[] = Array.from({length: 42}, (_, id) => ({cc: id, channel: 0, mode: CRUMAR}))
 const bytes = all.flatMap((a, id) => encodeAssignment(id, a))
 
 it('understands the assignments of the firmware', () => {
     expect(decodeAssignments(bytes)).toEqual(all)
-    expect(encodeAssignment(36, {cc: 1, channel: 16, mode: CLICK})).toEqual([36, 1, 16, 3])
+    expect(encodeAssignment(36, {cc: 1, channel: 16, mode: MOMENTARY})).toEqual([36, 1, 16, 2])
 })
 it('copes with newer and older firmware', () => {
     expect(decodeAssignments([...bytes, 42, 1, 2, 3])).toEqual(all)
     expect(decodeAssignments(bytes.slice(4))).toBeNull()
+})
+it('turns the former click into momentary', () => {
+    expect(decodeAssignments([...bytes, 36, 1, 0, 3])![36]).toEqual({cc: 1, channel: 0, mode: MOMENTARY})
 })
 it('knows what the panel says', () => {
     const {cc, mode} = crumarAssignment(35)

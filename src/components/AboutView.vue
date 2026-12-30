@@ -44,7 +44,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         The firmware is written from scratch and replaces the original one on the device. You can go back to the original
         at any time.</p>
       <p><strong>Built with AI, tested by hand.</strong> I tested the whole system and checked the general workflow, but
-        let Claude write the code. This is still a hobby project.</p>
+        let Claude write the code. What I could not test is listed below. This is still a hobby project.</p>
       <p><strong>Still at home with VB3.</strong> Crumar designed the DK61 for VB3, the organ software by
         <a href="https://www.genuinesoundware.com/?a=showproduct&amp;b=44" rel="noopener" target="_blank">Genuine
           Soundware</a>. With the default settings, this firmware sends the control numbers printed on the panel, so VB3
@@ -61,7 +61,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
     <PanelSection title="What it can do">
       <ul>
         <li><strong>Free MIDI mapping.</strong> The drawbars, the knobs and most buttons can each have a control number
-          and channel of their own. The buttons can work as toggle, press or click.</li>
+          and channel of their own. The buttons can work as toggle or momentary.</li>
         <li><strong>Octaves on the keyboard.</strong> SHIFT + B4 goes down, SHIFT + D5 goes up, SHIFT + C5 goes back to
           normal.</li>
         <li><strong>Adjustable fixed velocity.</strong> With velocity off, every note plays at the same velocity, and you
@@ -72,6 +72,17 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
         <li><strong>Your own velocity curve.</strong> You can shape it in the <a href="#config">Config tab</a>.</li>
         <li><strong>Lights.</strong> You can dim them and switch off the animation of the rotary button.</li>
       </ul>
+    </PanelSection>
+
+    <PanelSection title="Still to do">
+      <p>I could not test these three things yet, because I do not have the hardware for them:</p>
+      <ul>
+        <li><strong>5-pin MIDI output</strong> connected to another device.</li>
+        <li><strong>Sustain pedal.</strong></li>
+        <li><strong>Windows and Linux:</strong> copying the firmware to the DK61 and opening this editor.</li>
+      </ul>
+      <p>If you try one of them, please <a href="https://github.com/opendk61/firmware/issues" rel="noopener"
+                                           target="_blank">tell me on GitHub</a> whether it works.</p>
     </PanelSection>
 
     <PanelSection title="How the controller works">

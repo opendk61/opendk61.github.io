@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import {computed} from 'vue'
 import {type Assignment, CRUMAR, KNOBS, ROTARY, SWITCHES, TYPE} from '../lib/assignments'
 import {MODES, ORGAN, type Settings} from '../lib/settings'
 import AssignmentTile from './AssignmentTile.vue'
@@ -12,14 +11,10 @@ import SplitTile from './SplitTile.vue'
 const props = defineProps<{ settings: Settings | null; assignments: Assignment[] | null }>()
 const emit = defineEmits<{ change: [changes: Partial<Settings>]; assign: [changes: Record<number, Assignment>] }>()
 
-const shared = computed(() => ({
-  assignments: props.assignments,
-  autoChannel: props.settings?.autoChannel,
-}))
 const assign = (changes: Record<number, Assignment>) => emit('assign', changes)
 const isCrumar = (id: number) => (props.assignments?.[id]?.mode ?? CRUMAR) === CRUMAR
 
-const KEYBOARD = {channel: 1, autoChannel: 1, octave: 0, transpose: 0} // like Crumar's
+const KEYBOARD = {channel: 1, controlChannel: 1, octave: 0, transpose: 0} // like Crumar's
 const differs = (name: keyof typeof KEYBOARD) => !!props.settings && props.settings[name] !== KEYBOARD[name]
 
 const value = (e: Event) => Number((e.target as HTMLSelectElement).value)
@@ -45,8 +40,8 @@ const range = (limit: number) => Array.from({length: 2 * limit + 1}, (_, i) => i
     </PanelSection>
 
     <PanelSection title="Keyboard">
-      <template #hint>MIDI channel is for the keys. Auto channel is for all drawbars, knobs and buttons that are set to
-        Auto below.</template>
+      <template #hint>MIDI channel is for the keys. Control channel is for all drawbars, knobs and buttons without a
+        channel of their own.</template>
       <template #revert>
         <RevertSettings :crumar="KEYBOARD" :settings="settings" @change="emit('change', $event)"/>
       </template>
@@ -70,8 +65,8 @@ const range = (limit: number) => Array.from({length: 2 * limit + 1}, (_, i) => i
           </select>
         </label>
         <label>
-          <span>Auto channel</span>
-          <select :class="{ changed: differs('autoChannel') }" :disabled="!settings" :value="settings?.autoChannel" @change="emit('change', {autoChannel: value($event)})">
+          <span>Control channel</span>
+          <select :class="{ changed: differs('controlChannel') }" :disabled="!settings" :value="settings?.controlChannel" @change="emit('change', {controlChannel: value($event)})">
             <option v-for="n in 16" :key="n" :value="n">{{ n }}</option>
           </select>
         </label>
@@ -80,17 +75,16 @@ const range = (limit: number) => Array.from({length: 2 * limit + 1}, (_, i) => i
 
     <SplitTile :settings="settings" @change="emit('change', $event)"/>
 
-    <DrawbarTile v-bind="shared" @assign="assign"/>
+    <DrawbarTile :assignments="assignments" @assign="assign"/>
 
-    <AssignmentTile :controls="SWITCHES" title="Percussion and Vib&Cho" v-bind="shared" @assign="assign">
-      Toggle: on, and off the next time. Press: on while it is held. Click: on for a moment, however
-      long it is held. On is 127, off is 0.
+    <AssignmentTile :controls="SWITCHES" title="Percussion and Vib&Cho" :assignments="assignments" @assign="assign">
+      Toggle: on, and off the next time. Momentary: on while it is held. On is 127, off is 0.
     </AssignmentTile>
-    <AssignmentTile :controls="KNOBS" title="Volume, Reverb, Drive" v-bind="shared" @assign="assign"/>
-    <AssignmentTile :controls="[ROTARY]" title="Rotary" v-bind="shared" @assign="assign">
+    <AssignmentTile :controls="KNOBS" title="Volume, Reverb, Drive" :assignments="assignments" @assign="assign"/>
+    <AssignmentTile :controls="[ROTARY]" title="Rotary" :assignments="assignments" @assign="assign">
       {{ isCrumar(ROTARY.id) ? 'Slow (0) or fast (127). Hold it for a second to stop (63).' : 'The light shows on and off.' }}
     </AssignmentTile>
-    <AssignmentTile :controls="[TYPE]" title="Type" v-bind="shared" @assign="assign">
+    <AssignmentTile :controls="[TYPE]" title="Type" :assignments="assignments" @assign="assign">
       {{ isCrumar(TYPE.id) ? 'Steps through V1, C1, V2, C2, V3 and C3.' : 'The light shows on and off, the ring stays dark.' }}
     </AssignmentTile>
   </main>

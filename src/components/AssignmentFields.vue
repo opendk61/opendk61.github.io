@@ -2,7 +2,7 @@
 // Control change and channel of one control
 import {type Assignment, AUTO, CC_OFF, crumarAssignment, LAST_CC} from '../lib/assignments'
 
-const props = defineProps<{ id: number; label: string; assignment?: Assignment; autoChannel?: number }>()
+const props = defineProps<{ id: number; label: string; assignment?: Assignment }>()
 const emit = defineEmits<{ assign: [changes: Partial<Assignment>] }>()
 
 const differs = (name: 'cc' | 'channel') => !!props.assignment && props.assignment[name] !== crumarAssignment(props.id)[name]
@@ -21,9 +21,9 @@ function setCc(event: Event) {
   <input :aria-label="`${label}, CC`" :class="{ changed: differs('cc') }" :disabled="!assignment" :max="LAST_CC"
          placeholder="off" :value="ccText(assignment)" class="cc-input" min="0"
          type="number" @change="setCc"/>
-  <select :aria-label="`${label}, channel`" :class="{ changed: differs('channel') }" :disabled="!assignment"
+  <select :aria-label="`${label}, channel`" :class="{ changed: differs('channel'), auto: !differs('channel') }" :disabled="!assignment"
           :value="assignment?.channel ?? AUTO" @change="emit('assign', {channel: Number(($event.target as HTMLSelectElement).value)})">
-    <option :value="AUTO">Auto{{ autoChannel ? ` (${autoChannel})` : '' }}</option>
+    <option :value="AUTO">Auto</option>
     <option v-for="n in 16" :key="n" :value="n">{{ n }}</option>
   </select>
 </template>

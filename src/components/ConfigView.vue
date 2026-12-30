@@ -4,13 +4,13 @@ import type {KeyPress} from '../lib/velocity'
 import LightSettings from './LightSettings.vue'
 import VelocityEditor from './VelocityEditor.vue'
 
-defineProps<{ settings: Settings | null; lastKey: KeyPress | null }>()
+defineProps<{ settings: Settings | null; lastKey: KeyPress | null; measures: boolean | undefined }>()
 const emit = defineEmits<{ change: [changes: Partial<Settings>] }>()
 </script>
 
 <template>
   <main>
-    <VelocityEditor :last-key="lastKey" :settings="settings" @change="emit('change', $event)"/>
+    <VelocityEditor :last-key="lastKey" :measures="measures" :settings="settings" @change="emit('change', $event)"/>
     <LightSettings :settings="settings" @change="emit('change', $event)"/>
   </main>
 </template>

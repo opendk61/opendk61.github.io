@@ -10,7 +10,6 @@ const props = defineProps<{
   title: string
   controls: Control[]
   assignments: Assignment[] | null
-  autoChannel?: number
 }>()
 const emit = defineEmits<{ assign: [changes: Record<number, Assignment>] }>()
 
@@ -38,8 +37,7 @@ const change = (id: number, changes: Partial<Assignment>) =>
                 @change="change(c.id, {mode: Number(($event.target as HTMLSelectElement).value)})">
           <option v-for="m in c.modes" :key="m" :value="m">{{ MODES[m] }}</option>
         </select>
-        <AssignmentFields :assignment="assignments?.[c.id]" :auto-channel="autoChannel"
-                          :id="c.id" :label="c.label" @assign="change(c.id, $event)"/>
+        <AssignmentFields :assignment="assignments?.[c.id]" :id="c.id" :label="c.label" @assign="change(c.id, $event)"/>
       </div>
     </div>
   </PanelSection>

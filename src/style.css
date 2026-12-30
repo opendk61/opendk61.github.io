@@ -83,7 +83,7 @@
 
     --control: 36px;
     --narrow: 64px;
-    --regular: 96px;
+    --regular: 112px;
     --side: 256px;
 
     font: 1rem/1.5 'Helvetica Neue', Helvetica, Arial, sans-serif;
@@ -299,6 +299,13 @@ select.changed, input.changed {
     box-shadow: inset 3px 0 var(--main);
 }
 
+/* Follows the control channel, so it only looks like a field when it is used */
+select.auto:not(:hover, :focus-visible) {
+    background: none;
+    border-color: transparent;
+    color: var(--muted);
+}
+
 .changed:not(select, input)::after {
     content: '';
     display: inline-block;
@@ -418,7 +425,7 @@ input[type='range']:disabled {
 
 /* ---- Header ---- */
 
-.top, .notice, .warning, main {
+.top, .notice, .warning, .file-result, main {
     padding-inline: max(24px, (100% - 1200px) / 2);
 }
 
@@ -508,14 +515,6 @@ h1 span {
     font-size: var(--small);
 }
 
-.preset-bar .result {
-    margin-right: 16px;
-}
-
-.preset-bar .failed {
-    font-weight: 700;
-}
-
 .presets {
     display: flex;
     align-items: center;
@@ -576,10 +575,111 @@ h1 span {
     color: hsl(0 0% 100%);
 }
 
+/* At the bottom of the window, so that it is seen wherever the page is scrolled to, and nothing jumps */
+.file-result {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 16px;
+    background: var(--fill);
+    color: hsl(0 0% 100%);
+}
+
+.file-result.failed {
+    background: var(--red-500);
+}
+
+.file-result p {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.file-result button {
+    background: none;
+    border-color: currentColor;
+}
+
+.file-result button:hover:not(:disabled) {
+    background: hsl(0 0% 100%);
+    color: var(--grey-800);
+}
+
 .notice {
     margin: 0;
     padding-block: 16px 0;
     color: var(--muted);
+}
+
+/* ---- Import and export ---- */
+
+.dialog {
+    width: min(560px, 100% - 32px);
+    padding: 24px;
+    background: var(--page);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.dialog::backdrop {
+    background: color-mix(in srgb, var(--grey-900) 60%, transparent);
+}
+
+.dialog-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.dialog-part {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    margin-top: 16px;
+}
+
+.dialog-part p {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.dialog-part .choices {
+    width: 100%;
+}
+
+.chosen-file {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: var(--small);
+}
+
+/* From the file on the left, to the DK61 on the right */
+.source-target {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    align-items: end;
+    width: 100%;
+    font-size: var(--small);
+}
+
+.source-target label {
+    display: grid;
+    gap: 4px;
+}
+
+.source-target select {
+    width: 100%;
+}
+
+.problem {
+    color: var(--alert);
 }
 
 /* ---- Sections ---- */
@@ -745,34 +845,19 @@ h2 {
 
 /* ---- Assignments ---- */
 
-/* Above the last three drawbars, one column each */
-.tabs {
-    grid-column: 8 / -1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    margin-bottom: 8px;
-}
-
-.tabs button {
-    padding: 0;
-    font-weight: 400;
-}
-
-.tabs button[aria-pressed='true'] {
-    background: var(--fill);
-    border-color: var(--fill);
-    color: hsl(0 0% 100%);
-    font-weight: 700;
-}
-
+/* The drawbars once at the top, below them a CC and a channel for each set */
 .drawbars {
     display: grid;
-    grid-template-columns: 60px repeat(9, minmax(88px, 1fr));
-    gap: 4px;
+    grid-template-columns: 56px 56px repeat(9, minmax(80px, 1fr));
+    gap: 16px 4px;
     margin: -4px;
     padding: 4px;
     overflow-x: auto;
+    font-size: var(--small);
+}
+
+.drawbars strong {
+    line-height: var(--control);
 }
 
 .drawbar {
@@ -780,11 +865,9 @@ h2 {
     grid-auto-rows: var(--control);
     align-items: center;
     gap: 4px;
-    font-size: var(--small);
 }
 
 .drawbar.labels {
-    grid-column: 1; /* below the tabs */
     color: var(--muted);
 }
 
@@ -796,19 +879,23 @@ h2 {
 .cap {
     display: grid;
     place-items: center;
-    height: 100%;
+    height: var(--control);
     font-weight: 700;
     background: var(--grey-800);
     color: hsl(0 0% 100%);
     border: 1px solid light-dark(var(--grey-800), var(--grey-600));
 }
 
-.brown .cap {
+.cap:first-child {
+    grid-column: 3; /* the labels are on the left */
+}
+
+.cap.brown {
     background: hsl(16 38% 27%);
     border-color: hsl(16 38% 27%);
 }
 
-.white .cap {
+.cap.white {
     background: hsl(0 0% 100%);
     color: var(--grey-900);
 }
@@ -1225,7 +1312,7 @@ h2 {
         margin-left: 8px;
     }
 
-    .top, .notice, .warning, main {
+    .top, .notice, .warning, .file-result, main {
         padding-inline: 16px;
     }
 
@@ -1235,11 +1322,6 @@ h2 {
 
     .nav a {
         padding: 12px;
-    }
-
-    /* Within reach although the drawbars scroll sideways */
-    .tabs {
-        grid-column: 1 / span 4;
     }
 
     .choices {

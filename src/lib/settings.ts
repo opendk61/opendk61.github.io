@@ -4,7 +4,7 @@
 
 export interface Settings {
     channel: number // 1..16, of the notes
-    autoChannel: number // 1..16, of all controls without a channel of their own
+    controlChannel: number // 1..16, of all controls without a channel of their own
     organVelocity: number // 1..127, of all notes in the mode ORGAN
     mode: number // index in MODES
     transpose: number // -7..7 semitones
@@ -32,34 +32,36 @@ export interface Settings {
 interface Field {
     number: number // in the protocol, never used again for something else
     zero: number // is added, so that negative values fit into 7 bits
+    min: number // the device ignores everything outside of min and max
+    max: number
     step?: number // the smallest change, 1 if missing
 }
 
 const FIELDS: Record<keyof Settings, Field> = {
-    channel: {number: 1, zero: 0},
-    mode: {number: 2, zero: 0},
-    transpose: {number: 3, zero: 64},
-    octave: {number: 4, zero: 64},
-    customVelocity: {number: 5, zero: 0},
-    inMin: {number: 6, zero: 0, step: 0.01},
-    inMax: {number: 7, zero: 0, step: 0.01},
-    outMin: {number: 9, zero: 0},
-    outMax: {number: 10, zero: 0},
-    centerIn: {number: 13, zero: 0, step: 0.01},
-    centerOut: {number: 14, zero: 0, step: 0.01},
-    lowerBias: {number: 15, zero: 0, step: 0.01},
-    upperBias: {number: 16, zero: 0, step: 0.01},
-    rotaryAnimation: {number: 17, zero: 0},
-    bareLeds: {number: 18, zero: 0, step: 0.01},
-    buttonLeds: {number: 19, zero: 0, step: 0.01},
-    autoChannel: {number: 20, zero: 0},
-    split: {number: 22, zero: 0},
-    splitKey: {number: 23, zero: 0},
-    lowerChannel: {number: 24, zero: 0},
-    lowerOctave: {number: 25, zero: 64},
-    lowerMode: {number: 26, zero: 0},
-    organVelocity: {number: 28, zero: 0},
-    lowerOrganVelocity: {number: 29, zero: 0},
+    channel: {number: 1, zero: 0, min: 1, max: 16},
+    mode: {number: 2, zero: 0, min: 0, max: 1},
+    transpose: {number: 3, zero: 64, min: -7, max: 7},
+    octave: {number: 4, zero: 64, min: -3, max: 3},
+    customVelocity: {number: 5, zero: 0, min: 0, max: 1},
+    inMin: {number: 6, zero: 0, min: 0, max: 1, step: 0.01},
+    inMax: {number: 7, zero: 0, min: 0, max: 1, step: 0.01},
+    outMin: {number: 9, zero: 0, min: 0, max: 127},
+    outMax: {number: 10, zero: 0, min: 0, max: 127},
+    centerIn: {number: 13, zero: 0, min: 0.05, max: 0.95, step: 0.01},
+    centerOut: {number: 14, zero: 0, min: 0, max: 1, step: 0.01},
+    lowerBias: {number: 15, zero: 0, min: 0.05, max: 0.95, step: 0.01},
+    upperBias: {number: 16, zero: 0, min: 0.05, max: 0.95, step: 0.01},
+    rotaryAnimation: {number: 17, zero: 0, min: 0, max: 1},
+    bareLeds: {number: 18, zero: 0, min: 0, max: 1, step: 0.01},
+    buttonLeds: {number: 19, zero: 0, min: 0, max: 1, step: 0.01},
+    controlChannel: {number: 20, zero: 0, min: 1, max: 16},
+    split: {number: 22, zero: 0, min: 0, max: 1},
+    splitKey: {number: 23, zero: 0, min: 1, max: 60},
+    lowerChannel: {number: 24, zero: 0, min: 1, max: 16},
+    lowerOctave: {number: 25, zero: 64, min: -3, max: 3},
+    lowerMode: {number: 26, zero: 0, min: 0, max: 1},
+    organVelocity: {number: 28, zero: 0, min: 1, max: 127},
+    lowerOrganVelocity: {number: 29, zero: 0, min: 1, max: 127},
 }
 export const SETTING_NAMES = Object.keys(FIELDS) as (keyof Settings)[]
 
@@ -81,6 +83,13 @@ export const encodeSettings = (changes: Partial<Settings>): number[] =>
         const {number, zero, step = 1} = FIELDS[name]
         return value === undefined ? [] : [number, Math.round(value / step) + zero]
     })
+
+/** What is wrong with a value, null if nothing is */
+export function settingProblem(name: keyof Settings, value: unknown): string | null {
+    const {min, max, step = 1} = FIELDS[name]
+    const fits = typeof value === 'number' && value >= min && value <= max && (step < 1 || Number.isInteger(value))
+    return fits ? null : `must be a ${step < 1 ? '' : 'whole '}number from ${min} to ${max}`
+}
 
 const PRESET = 30 // is reported with the settings, but changed with a command of its own
 
