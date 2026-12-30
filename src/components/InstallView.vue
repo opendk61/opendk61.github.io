@@ -40,6 +40,12 @@ function restart() {
 
 <template>
   <main class="text">
+    <PanelSection title="Before you install">
+      <p>You can go back to Crumar's current firmware at any time, see the end of this page.</p>
+      <p>Crumar does not give a version number for the firmware, though. If you want to keep exactly the one that is on your
+        DK61 now, back it up first. <a href="https://github.com/opendk61/firmware#before-you-install" rel="noopener"
+                                       target="_blank">Here is how to do that on a Mac</a>.</p>
+    </PanelSection>
     <PanelSection title="Install">
       <p>The firmware is a single file that you copy to the DK61. It works the same on Mac, Windows and Linux.</p>
       <ol class="steps">

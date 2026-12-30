@@ -10,6 +10,12 @@ tab has the firmware and explains how to install it, and how to go back to the o
 
 The project is built with AI and tested by hand on a real DK61.
 
+## Before you install
+
+You can go back to Crumar's current firmware at any time with their updater. Crumar does not give a version number for the
+firmware, though. If you want to keep exactly the one that is on your DK61 now, back it up first. The firmware repository
+[explains how to do that on a Mac](https://github.com/opendk61/firmware#before-you-install).
+
 ## Run it yourself
 
 ```bash
