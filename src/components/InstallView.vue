@@ -62,12 +62,16 @@ function restart() {
           <p v-if="restarted && !connected" class="hint" role="status">
             The DK61 left the editor. Look for the drive RPI-RP2.
           </p>
-          <p v-else-if="!connected" class="hint">Click Connect at the top first.</p>
+          <p v-else-if="!connected" class="hint">Click Connect at the top first, then come back to this tab.</p>
         </li>
         <li>
           <h3>Copy the file to the drive</h3>
           <p>Drag dk61-custom.uf2 onto RPI-RP2. The drive disappears and the DK61 restarts with the new firmware. Your
             computer may complain that the drive was not ejected. That is fine.</p>
+        </li>
+        <li>
+          <h3>Test the connection</h3>
+          <p>Wait a moment, then click Connect at the top right. If the update was successful, the editor opens the Mode tab.</p>
         </li>
       </ol>
     </PanelSection>

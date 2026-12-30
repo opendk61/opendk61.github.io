@@ -42,6 +42,12 @@ const {supported, connected, error, connect, send} = useDevice({
 const {version, receive: receiveVersion} = useVersion(connected, send)
 watch(connected, () => (raw.value = lastKey.value = null))
 
+// Install and About have nothing to set, so go on to the settings. Only after a click, not when it reconnects by itself.
+async function connectByHand() {
+  await connect()
+  if (connected.value && (tab.value === 'install' || tab.value === 'about')) location.hash = 'mode'
+}
+
 const showsSettings = computed(() => tab.value === 'mode' || tab.value === 'config')
 const {settings, preset, outdated, receive, change, select} = useSettings(showsSettings, connected, send)
 const {assignments, reload, receive: receiveAssignments, assign} = useAssignments(showsSettings, connected, send)
@@ -68,7 +74,7 @@ const status = computed(() => {
       <h1>OpenDK61 <span>Editor</span></h1>
       <div class="status">
         <span role="status">{{ status }}</span>
-        <button v-if="!connected" :disabled="!supported" class="primary" @click="connect">Connect</button>
+        <button v-if="!connected" :disabled="!supported" class="primary" @click="connectByHand">Connect</button>
       </div>
     </div>
     <div class="bar">
