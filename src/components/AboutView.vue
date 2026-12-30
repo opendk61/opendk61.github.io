@@ -60,7 +60,6 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
     <PanelSection title="What it can do">
       <ul>
-        <li><strong>No ghost notes.</strong> A key that you hold does not suddenly play again.</li>
         <li><strong>Free MIDI mapping.</strong> The drawbars, the knobs and most buttons can each have a control number
           and channel of their own. The buttons can work as toggle, press or click.</li>
         <li><strong>Octaves on the keyboard.</strong> SHIFT + B4 goes down, SHIFT + D5 goes up, SHIFT + C5 goes back to
